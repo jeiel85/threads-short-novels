@@ -51,6 +51,18 @@ ORDER_META = {
         "date": "2026-10-19",
         "badge": "일상·드라마",
     },
+    "last_hug": {
+        "order": 8,
+        "category": "daily",
+        "date": "2026-10-29",
+        "badge": "감동·가족",
+    },
+    "moms_freezer": {
+        "order": 9,
+        "category": "daily",
+        "date": "2026-10-29",
+        "badge": "감동·가족",
+    },
 }
 
 
