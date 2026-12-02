@@ -1,4 +1,4 @@
-const CACHE_NAME = 'threads-novels-v1';
+const CACHE_NAME = 'threads-novels-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -49,6 +49,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
+          // Keep only good responses for offline use (never a 404/500 page)
+          if (!response.ok) return response;
           const copy = response.clone();
           // Normalize cache key for novels.json without query string if needed
           const cacheKey = url.pathname.endsWith('/novels.json')
