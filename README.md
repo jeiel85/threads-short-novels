@@ -6,12 +6,15 @@
 
 ## 수록 작품
 
+- [분실물 보관소의 유통기한](./lost_time_office/lost_time_office_threads.md)
 - [기억 감사관](./memory_auditor/memory_auditor_threads.md)
 - [자동 연결](./auto_connect/auto_connect_threads.md)
 - [벽 뒤의 지도](./behind_the_wall/behind_the_wall_threads.md)
 - [당근마켓 S급 공기청정기](./carrot_appliance/carrot_appliance_threads.md)
 - [밤 11시의 초인종](./doorbell_11pm/doorbell_11pm_threads.md)
 - [엄마 구두 속의 비밀](./mom_shoes/mom_shoes_threads.md)
+- [마지막으로 안아준 날](./last_hug/last_hug_threads.md)
+- [엄마의 냉동실](./moms_freezer/moms_freezer_threads.md)
 
 ## 라이선스
 
