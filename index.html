@@ -849,17 +849,29 @@
       });
     }
 
-    function openNovel(slug) {
+    // 목록에서 연 작품은 방문 기록을 하나 쌓아, 휴대폰 뒤로가기가 사이트를 떠나지 않고 창만 닫게 합니다.
+    // 주소로 바로 들어온 작품(#slug)은 기록을 쌓지 않으므로 닫으면 주소만 정리합니다.
+    let pushedNovelEntry = false;
+
+    function openNovel(slug, { fromHistory = false } = {}) {
       const found = allNovels.find(n => n.slug === slug);
       if (!found) return;
+      const alreadyOpen = !!activeNovel;
       activeNovel = found;
       currentSlideIdx = 0;
       isAllViewMode = false;
-      history.replaceState(null, '', '#' + slug);
+      if (!fromHistory && window.location.hash !== '#' + slug) {
+        if (alreadyOpen) {
+          history.replaceState(null, '', '#' + slug);
+        } else {
+          history.pushState(null, '', '#' + slug);
+          pushedNovelEntry = true;
+        }
+      }
 
       modalGenre.textContent = activeNovel.genre;
       modalTitle.textContent = activeNovel.title;
-      lastFocusedBeforeModal = document.activeElement;
+      if (!alreadyOpen) lastFocusedBeforeModal = document.activeElement;
       modalBackdrop.classList.add('open');
       modalBackdrop.setAttribute('aria-hidden', 'false');
       pageRegions.forEach(el => { el.inert = true; });
@@ -868,13 +880,20 @@
       closeModalBtn.focus();
     }
 
-    function closeModal() {
+    function closeModal({ fromHistory = false } = {}) {
+      if (!activeNovel) return;
+      if (!fromHistory && pushedNovelEntry) {
+        // 쌓아 둔 기록을 되돌리면 popstate에서 아래 정리를 합니다.
+        pushedNovelEntry = false;
+        history.back();
+        return;
+      }
       modalBackdrop.classList.remove('open');
       modalBackdrop.setAttribute('aria-hidden', 'true');
       pageRegions.forEach(el => { el.inert = false; });
       document.body.style.overflow = '';
       activeNovel = null;
-      history.replaceState(null, '', window.location.pathname);
+      if (!fromHistory) history.replaceState(null, '', window.location.pathname + window.location.search);
       if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
         lastFocusedBeforeModal.focus();
       }
@@ -1068,9 +1087,23 @@
     function checkUrlHash() {
       const hash = window.location.hash.replace('#', '').trim();
       if (hash) {
-        openNovel(hash);
+        openNovel(decodeURIComponent(hash), { fromHistory: true });
       }
     }
+
+    // 뒤로·앞으로 가기와 주소창의 해시 변경을 화면에 맞춥니다(두 이벤트가 함께 와도 한 번만 반영).
+    function syncWithUrl() {
+      const slug = decodeURIComponent(window.location.hash.replace('#', '').trim());
+      const found = slug && allNovels.find(n => n.slug === slug);
+      if (found) {
+        if (activeNovel !== found) openNovel(slug, { fromHistory: true });
+      } else if (activeNovel) {
+        pushedNovelEntry = false;
+        closeModal({ fromHistory: true });
+      }
+    }
+    window.addEventListener('popstate', syncWithUrl);
+    window.addEventListener('hashchange', syncWithUrl);
 
     // PWA Service Worker & Install Prompt
     let deferredInstallPrompt = null;
