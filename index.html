@@ -12,9 +12,25 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <!-- Open Graph / Twitter (Threads 등에 링크를 붙였을 때 미리보기) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="네 컷 소설관" />
+  <meta property="og:title" content="네 컷 소설관" />
+  <meta property="og:description" content="네 번의 페이지와 마지막 한 장의 컷신으로 읽는 짧은 이야기" />
+  <meta property="og:url" content="https://jeiel85.github.io/threads-short-novels/" />
+  <meta property="og:image" content="https://jeiel85.github.io/threads-short-novels/icons/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Pretendard는 Google Fonts에 없어 jsDelivr에서 받습니다 -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
   <style>
     :root {
       --bg: #111110;
@@ -30,7 +46,7 @@
       --border: rgba(243, 240, 232, 0.11);
       --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       --serif: 'Gowun Batang', Georgia, serif;
-      --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     }
 
     * {
@@ -48,6 +64,13 @@
       display: flex;
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     /* Header / Hero */
@@ -295,6 +318,28 @@
       font-weight: 700;
       color: var(--paper);
       margin-bottom: 0.6rem;
+    }
+
+    .card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* 카드 전체를 덮어 어디를 눌러도 열리게 하되, 실제 포커스는 링크 하나가 받음 */
+    .card-link::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+    }
+
+    .card-link:focus-visible {
+      outline: none;
+    }
+
+    .card-link:focus-visible::after {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
     }
 
     .card-hook {
@@ -602,7 +647,7 @@
       header.hero {
         padding: 2rem 1rem 1.25rem;
       }
-      .hero-title {
+      h1.hero-title {
         font-size: 1.7rem;
       }
       .controls {
@@ -669,7 +714,7 @@
 </head>
 <body>
 
-  <header class="hero">
+  <header class="hero" id="pageHeader">
     <div class="hero-top">
       <h1 class="hero-title">네 컷 소설관</h1>
       <div class="hero-actions">
@@ -686,29 +731,29 @@
 
   <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite"></div>
 
-  <section class="controls">
-    <div class="filter-tabs" id="filterTabs">
-      <button class="filter-btn active" data-category="all">전체</button>
-      <button class="filter-btn" data-category="mystery">추리·미스터리·스릴러</button>
-      <button class="filter-btn" data-category="daily">일상·드라마·로맨스</button>
+  <section class="controls" id="pageControls">
+    <div class="filter-tabs" id="filterTabs" role="group" aria-label="장르 필터">
+      <button class="filter-btn active" type="button" data-category="all" aria-pressed="true">전체</button>
+      <button class="filter-btn" type="button" data-category="mystery" aria-pressed="false">추리·미스터리·스릴러</button>
+      <button class="filter-btn" type="button" data-category="daily" aria-pressed="false">일상·드라마·로맨스</button>
     </div>
   </section>
 
-  <main class="container">
+  <main class="container" id="pageMain">
     <div class="novel-grid" id="novelGrid"></div>
   </main>
 
   <!-- Card News Modal Viewer -->
   <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
-    <div class="reader-modal" role="dialog" aria-modal="true">
+    <div class="reader-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="reader-header">
         <div class="reader-title-wrap">
           <span class="reader-genre" id="modalGenre"></span>
           <h2 class="reader-title" id="modalTitle"></h2>
         </div>
         <div class="reader-actions">
-          <button class="mode-toggle-btn" id="modeToggleBtn">전체보기</button>
-          <button class="close-btn" id="closeModalBtn">닫기 ✕</button>
+          <button class="mode-toggle-btn" type="button" id="modeToggleBtn">전체보기</button>
+          <button class="close-btn" type="button" id="closeModalBtn">닫기 ✕</button>
         </div>
       </div>
 
@@ -717,14 +762,14 @@
       <div class="card-viewport" id="cardViewport"></div>
 
       <div class="reader-nav" id="readerNav">
-        <button class="nav-btn" id="prevSlideBtn">← 이전</button>
+        <button class="nav-btn" type="button" id="prevSlideBtn">← 이전</button>
         <span class="page-counter" id="pageCounter">1 / 4</span>
-        <button class="nav-btn primary" id="nextSlideBtn">다음 →</button>
+        <button class="nav-btn primary" type="button" id="nextSlideBtn">다음 →</button>
       </div>
     </div>
   </div>
 
-  <footer class="site-footer">
+  <footer class="site-footer" id="pageFooter">
     <p>
       © 2026 <strong>jeiel85</strong> ·
       <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">
@@ -753,6 +798,10 @@
     const pageCounter = document.getElementById('pageCounter');
     const modeToggleBtn = document.getElementById('modeToggleBtn');
     const closeModalBtn = document.getElementById('closeModalBtn');
+    // 모달이 열려 있는 동안 뒤쪽 페이지는 포커스·스크린리더에서 제외합니다.
+    const pageRegions = ['pageHeader', 'pageControls', 'pageMain', 'pageFooter']
+      .map(id => document.getElementById(id));
+    let lastFocusedBeforeModal = null;
 
     async function loadNovels() {
       try {
@@ -771,18 +820,18 @@
         : allNovels.filter(n => n.category === currentFilter);
 
       novelGrid.innerHTML = filtered.map(novel => `
-        <article class="novel-card" data-slug="${novel.slug}">
+        <article class="novel-card" data-slug="${escapeHtml(novel.slug)}">
           <div class="card-thumb-wrap">
-            <img class="card-thumb" src="${novel.climaxImage}" alt="${novel.title}" loading="lazy" />
+            <img class="card-thumb" src="${escapeHtml(novel.climaxImage)}" alt="" loading="lazy" />
             <div class="thumb-overlay">
               <div class="thumb-top-badges">
-                <span class="genre-badge">${novel.badge}</span>
+                <span class="genre-badge">${escapeHtml(novel.badge)}</span>
               </div>
             </div>
           </div>
           <div class="card-body">
-            <h3 class="card-title">${novel.title}</h3>
-            <p class="card-hook">“${novel.hook}”</p>
+            <h3 class="card-title"><a class="card-link" href="#${escapeHtml(novel.slug)}">${escapeHtml(novel.title)}</a></h3>
+            <p class="card-hook">“${escapeHtml(novel.hook)}”</p>
             <div class="card-footer">
               <span>전 ${novel.episodes.length}화</span>
               <span class="read-cta">읽기 →</span>
@@ -792,7 +841,8 @@
       `).join('');
 
       document.querySelectorAll('.novel-card').forEach(card => {
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          e.preventDefault(); // 링크의 해시 이동 대신 openNovel이 주소를 맞춥니다
           const slug = card.getAttribute('data-slug');
           openNovel(slug);
         });
@@ -809,16 +859,26 @@
 
       modalGenre.textContent = activeNovel.genre;
       modalTitle.textContent = activeNovel.title;
+      lastFocusedBeforeModal = document.activeElement;
       modalBackdrop.classList.add('open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+      pageRegions.forEach(el => { el.inert = true; });
       document.body.style.overflow = 'hidden';
       renderModalContent();
+      closeModalBtn.focus();
     }
 
     function closeModal() {
       modalBackdrop.classList.remove('open');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+      pageRegions.forEach(el => { el.inert = false; });
       document.body.style.overflow = '';
       activeNovel = null;
       history.replaceState(null, '', window.location.pathname);
+      if (lastFocusedBeforeModal && document.contains(lastFocusedBeforeModal)) {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
     }
 
     function renderModalContent() {
@@ -836,13 +896,13 @@
               <div class="threads-copy-card">
                 <div class="threads-copy-head">
                   <span><strong>${ep.number}화</strong></span>
-                  <button class="copy-ep-btn" data-idx="${idx}">본문 복사</button>
+                  <button class="copy-ep-btn" type="button" data-idx="${idx}">본문 복사</button>
                 </div>
                 <div class="slide-body">${escapeHtml(ep.rawCopy)}</div>
               </div>
             `).join('')}
             <div class="climax-cutscene-box">
-              <img class="climax-img" src="${activeNovel.climaxImage}" alt="${activeNovel.title}" />
+              <img class="climax-img" src="${escapeHtml(activeNovel.climaxImage)}" alt="${escapeHtml(activeNovel.title)} 클라이맥스 컷신" />
             </div>
           </div>
         `;
@@ -850,9 +910,15 @@
         cardViewport.querySelectorAll('.copy-ep-btn').forEach(btn => {
           btn.addEventListener('click', async () => {
             const idx = Number(btn.getAttribute('data-idx'));
-            await navigator.clipboard.writeText(eps[idx].rawCopy);
             const orig = btn.textContent;
-            btn.textContent = '복사됨';
+            try {
+              if (!navigator.clipboard) throw new Error('Clipboard API unavailable');
+              await navigator.clipboard.writeText(eps[idx].rawCopy);
+              btn.textContent = '복사됨';
+            } catch (err) {
+              console.error('본문 복사 실패:', err);
+              btn.textContent = '복사 실패';
+            }
             setTimeout(() => { btn.textContent = orig; }, 1400);
           });
         });
@@ -866,13 +932,16 @@
 
       stepBar.innerHTML = eps.map((ep, idx) => {
         const cls = idx === currentSlideIdx ? 'active' : (idx < currentSlideIdx ? 'completed' : '');
-        return `<button class="step-pill ${cls}" data-idx="${idx}">${ep.number}화</button>`;
+        const current = idx === currentSlideIdx ? ' aria-current="step"' : '';
+        return `<button class="step-pill ${cls}" type="button" data-idx="${idx}"${current}>${ep.number}화</button>`;
       }).join('');
 
       stepBar.querySelectorAll('.step-pill').forEach(pill => {
         pill.addEventListener('click', () => {
           currentSlideIdx = Number(pill.getAttribute('data-idx'));
           renderModalContent();
+          // 다시 그려진 단계 버튼으로 포커스를 옮겨 키보드 사용자가 위치를 잃지 않게 합니다.
+          stepBar.querySelector(`[data-idx="${currentSlideIdx}"]`)?.focus();
         });
       });
 
@@ -886,7 +955,7 @@
         <div class="slide-body">${escapeHtml(ep.body)}</div>
         ${isLast ? `
           <div class="climax-cutscene-box">
-            <img class="climax-img" src="${activeNovel.climaxImage}" alt="${activeNovel.title}" />
+            <img class="climax-img" src="${escapeHtml(activeNovel.climaxImage)}" alt="${escapeHtml(activeNovel.title)} 클라이맥스 컷신" />
           </div>
         ` : ''}
       `;
@@ -903,16 +972,19 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     prevSlideBtn.addEventListener('click', () => {
       if (currentSlideIdx > 0) {
         currentSlideIdx--;
         renderModalContent();
+        // 첫 페이지에서 '이전'이 비활성화되면 포커스가 사라지므로 '다음'으로 넘깁니다.
+        if (prevSlideBtn.disabled) nextSlideBtn.focus();
       }
     });
 
@@ -982,8 +1054,12 @@
 
     filterTabs.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        filterTabs.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        filterTabs.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         currentFilter = btn.getAttribute('data-category');
         renderGrid();
       });
